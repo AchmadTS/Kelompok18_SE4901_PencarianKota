@@ -1,10 +1,13 @@
-# Compiled Java files
 *.class
 bin/
 out/
 target/
 
-# IDE & OS files
+.classpath
+.project
+.settings/
+.metadata/
+
 .vscode/
 .idea/
 *.iml
