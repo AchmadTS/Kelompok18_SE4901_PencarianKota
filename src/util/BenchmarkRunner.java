@@ -110,8 +110,10 @@ public class BenchmarkRunner {
         return new double[] { avgSteps, avgTime };
     }
 
-    private static void printAndSaveRow(StringBuilder csv, int n, String kasus, double[] lin, double[] bin, long sortNs) {
+    private static void printAndSaveRow(StringBuilder csv, int n, String kasus, double[] lin, double[] bin,
+            long sortNs) {
         System.out.printf(Locale.US, "%-5d | %-7s | %9.1f | %12.1f | %9.1f | %12.1f | %12d%n", n, kasus, lin[0], lin[1], bin[0], bin[1], sortNs);
+
         String row = String.format(Locale.US, "%d,%s,%.1f,%.1f,%.1f,%.1f,%d%n", n, kasus, lin[0], lin[1], bin[0], bin[1], sortNs);
         csv.append(row);
     }
