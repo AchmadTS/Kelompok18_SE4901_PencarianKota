@@ -12,6 +12,8 @@ import strategy.SearchStrategy;
 public class BenchmarkRunner {
     private static final int[] SIZES = { 100, 200, 400, 600, 800, 1000 };
     private static final int TRIALS = 1000;
+    private static final int AVG_ROUNDS = 20;
+    private static final int SORT_TRIALS = 20;
     private static final String OUTPUT_CSV = "results/benchmark_results.csv";
 
     public static void runFullBenchmark(City[] dataset, SearchStrategy linear, SearchStrategy binary) {
@@ -19,15 +21,7 @@ public class BenchmarkRunner {
             return;
         }
 
-        City[] warm = takeSample(dataset, 200);
-        City[] warmSorted = ManualMergeSort.copyAndSort(warm);
-        for (int i = 0; i < 5000; i++) {
-            linear.search(warm, "ZZZ_TIDAK_ADA");
-            binary.search(warmSorted, "ZZZ_TIDAK_ADA");
-        }
-        for (int i = 0; i < 10; i++) {
-            ManualMergeSort.copyAndSort(warm);
-        }
+        warmUp(dataset, linear, binary);
 
         StringBuilder csv = new StringBuilder();
         csv.append("n,scenario,linear_comparisons,linear_time_ns,binary_comparisons,binary_time_ns,sort_time_ns\n");
@@ -58,6 +52,23 @@ public class BenchmarkRunner {
         saveCsv(OUTPUT_CSV, csv.toString());
     }
 
+    private static void warmUp(City[] dataset, SearchStrategy linear, SearchStrategy binary) {
+        City[] warm = takeSample(dataset, 200);
+        City[] warmSorted = ManualMergeSort.copyAndSort(warm);
+
+        for (int i = 0; i < 5000; i++) {
+            linear.search(warm, "ZZZ_TIDAK_ADA");
+            binary.search(warmSorted, "ZZZ_TIDAK_ADA");
+        }
+        for (int i = 0; i < 200; i++) {
+            ManualMergeSort.copyAndSort(warm);
+        }
+        for (int i = 0; i < 3; i++) {
+            measureAverage(linear, warm);
+            measureAverage(binary, warmSorted);
+        }
+    }
+
     private static City[] takeSample(City[] dataset, int n) {
         Random rand = new Random(42 + n);
         City[] sample = new City[n];
@@ -71,12 +82,12 @@ public class BenchmarkRunner {
 
     private static long measureSort(City[] unsorted) {
         long totalTime = 0;
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < SORT_TRIALS; i++) {
             long start = System.nanoTime();
             ManualMergeSort.copyAndSort(unsorted);
             totalTime += System.nanoTime() - start;
         }
-        return totalTime / 10;
+        return totalTime / SORT_TRIALS;
     }
 
     private static double[] measureTarget(SearchStrategy strategy, City[] data, String target) {
@@ -98,20 +109,22 @@ public class BenchmarkRunner {
         long totalSteps = 0;
         long totalTime = 0;
 
-        for (int i = 0; i < data.length; i++) {
-            String target = data[i].getCity();
-            SearchResult res = strategy.search(data, target);
-            totalSteps += res.getComparisons();
-            totalTime += res.getExecutionTimeNanos();
+        for (int r = 0; r < AVG_ROUNDS; r++) {
+            for (int i = 0; i < data.length; i++) {
+                String target = data[i].getCity();
+                SearchResult res = strategy.search(data, target);
+                totalSteps += res.getComparisons();
+                totalTime += res.getExecutionTimeNanos();
+            }
         }
 
-        double avgSteps = (double) totalSteps / data.length;
-        double avgTime = (double) totalTime / data.length;
+        long totalRuns = (long) data.length * AVG_ROUNDS;
+        double avgSteps = (double) totalSteps / totalRuns;
+        double avgTime = (double) totalTime / totalRuns;
         return new double[] { avgSteps, avgTime };
     }
 
-    private static void printAndSaveRow(StringBuilder csv, int n, String kasus, double[] lin, double[] bin,
-            long sortNs) {
+    private static void printAndSaveRow(StringBuilder csv, int n, String kasus, double[] lin, double[] bin, long sortNs) {
         System.out.printf(Locale.US, "%-5d | %-7s | %9.1f | %12.1f | %9.1f | %12.1f | %12d%n", n, kasus, lin[0], lin[1], bin[0], bin[1], sortNs);
 
         String row = String.format(Locale.US, "%d,%s,%.1f,%.1f,%.1f,%.1f,%d%n", n, kasus, lin[0], lin[1], bin[0], bin[1], sortNs);
