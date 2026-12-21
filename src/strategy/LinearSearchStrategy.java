@@ -1,24 +1,49 @@
+
 package strategy;
 
 import model.City;
 
 public class LinearSearchStrategy implements SearchStrategy {
 
-	@Override
-	public SearchResult search(City[] cities, String targetCity) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    @Override
+    public SearchResult search(City[] cities, String targetCity) {
+        long startTime = System.nanoTime();
+        long comparisons = 0;
 
-	@Override
-	public String getName() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+        for (int i = 0; i < cities.length; i++) {
+            comparisons++;
 
-	@Override
-	public boolean requiresSortedData() {
-		// TODO Auto-generated method stub
-		return false;
-	}
+            if (cities[i].getCity().equalsIgnoreCase(targetCity)) {
+                long endTime = System.nanoTime();
+
+                return new SearchResult(
+                    cities[i],
+                    i,
+                    comparisons,
+                    endTime - startTime,
+                    getName()
+                );
+            }
+        }
+
+        long endTime = System.nanoTime();
+
+        return new SearchResult(
+            null,
+            -1,
+            comparisons,
+            endTime - startTime,
+            getName()
+        );
+    }
+
+    @Override
+    public String getName() {
+        return "Linear Search (Iteratif)";
+    }
+
+    @Override
+    public boolean requiresSortedData() {
+        return false;
+    }
 }
