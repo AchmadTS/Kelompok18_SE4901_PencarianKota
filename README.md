@@ -24,8 +24,8 @@ Studi kasus aplikasi logistik/pengiriman yang membandingkan **Linear Search (ite
 | Merge Sort | Rekursif | Θ(n log n) | Θ(n log n) | Θ(n log n) | Tidak ada |
 
 - **Linear Search:** rata-rata `(n + 1) / 2` perbandingan, dengan anggapan tiap kota berpeluang sama untuk dicari.
-- **Binary Search:** `T(n) = T(n/2) + c`, paling banyak `⌊log2 n⌋ + 1` perbandingan.
-- **Merge Sort:** `T(n) = 2T(n/2) + cn`.
+- **Binary Search:** `C(n) = C(n/2) + 1`, dengan hasil `1 + log2 n`, paling banyak `⌊log2 n⌋ + 1` perbandingan.
+- **Merge Sort:** `T(n) = 2T(n/2) + n - 1`, dengan hasil `n log2 n - n + 1`.
 
 ## Dataset
 
