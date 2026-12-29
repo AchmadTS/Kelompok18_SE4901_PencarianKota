@@ -19,7 +19,7 @@ Studi kasus aplikasi logistik/pengiriman yang membandingkan **Linear Search (ite
 
 | Algoritma | Implementasi | Best | Average | Worst | Prasyarat Data |
 |---|---|---|---|---|---|
-| Linear Search | Iteratif | O(1) | Θ(n) | O(n) | Tidak harus terurut |
+| Linear Search | Iteratif | Θ(1) | Θ(n) | O(n) | Tidak harus terurut |
 | Binary Search | Rekursif | Θ(1) | Θ(log n) | O(log n) | Wajib terurut |
 | Merge Sort | Rekursif | Θ(n log n) | Θ(n log n) | Θ(n log n) | Tidak ada |
 
